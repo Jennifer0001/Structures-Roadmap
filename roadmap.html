@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StructPath — Engineering Roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink: #0f0e0c;
+  --ink-2: #3a3830;
+  --ink-3: #7a7568;
+  --paper: #f7f4ee;
+  --paper-2: #edeae0;
+  --paper-3: #e2ddd0;
+  --border: rgba(15,14,12,0.12);
+  --border-m: rgba(15,14,12,0.2);
+  --radius: 6px;
+  --radius-lg: 10px;
+
+  --c-analysis: #c8401a;
+  --c-geotech: #1a7a5e;
+  --c-construction: #2b6cb0;
+  --c-pm: #7c3aed;
+  --c-software: #854f0b;
+  --c-cert: #1e5f3a;
+  --c-core: #3a3830;
+}
+
+html { font-size: 16px; }
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* HEADER */
+.site-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.1rem 2rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--paper);
+  position: sticky; top: 0; z-index: 100;
+  backdrop-filter: blur(8px);
+}
+.logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.2rem;
+  color: var(--ink); text-decoration: none;
+}
+.logo span { color: var(--c-analysis); font-style: italic; }
+.header-right { display: flex; align-items: center; gap: 12px; }
+.take-assessment-btn {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.8rem; font-weight: 500;
+  padding: 7px 14px; border-radius: var(--radius);
+  background: var(--ink); color: var(--paper);
+  border: none; cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: background 0.2s;
+}
+.take-assessment-btn:hover { background: var(--c-analysis); }
+.progress-pill {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem; padding: 5px 10px; border-radius: 20px;
+  background: var(--paper-2); border: 1px solid var(--border-m);
+  color: var(--ink-3);
+}
+
+/* TRACK SWITCHER */
+.track-bar {
+  background: var(--paper);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  display: flex; gap: 0; overflow-x: auto;
+  scrollbar-width: none;
+}
+.track-bar::-webkit-scrollbar { display: none; }
+.track-btn {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.8rem; font-weight: 500;
+  padding: 12px 16px;
+  border: none; background: none; cursor: pointer;
+  color: var(--ink-3); white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+  display: flex; align-items: center; gap: 7px;
+}
+.track-btn:hover { color: var(--ink); }
+.track-btn.active { color: var(--ink); border-bottom-color: var(--ink); }
+.track-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+}
+
+/* LAYOUT */
+.roadmap-body {
+  display: flex;
+  max-width: 100%;
+  min-height: calc(100vh - 112px);
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: 260px; flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  padding: 1.5rem 1.25rem;
+  position: sticky; top: 112px;
+  height: calc(100vh - 112px); overflow-y: auto;
+}
+.sidebar-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem; letter-spacing: 0.09em; text-transform: uppercase;
+  color: var(--ink-3); margin-bottom: 1rem;
+}
+.sidebar-section { margin-bottom: 1.5rem; }
+.sidebar-section-head {
+  font-size: 0.75rem; font-weight: 600; color: var(--ink-2);
+  margin-bottom: 6px; padding-left: 8px;
+  border-left: 2px solid var(--border-m);
+}
+.sidebar-phase {
+  font-size: 0.75rem; color: var(--ink-3);
+  padding: 4px 8px; cursor: pointer;
+  border-radius: 4px; transition: background 0.12s, color 0.12s;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.sidebar-phase:hover { background: var(--paper-2); color: var(--ink); }
+.sidebar-phase.active { background: var(--paper-3); color: var(--ink); font-weight: 500; }
+.sidebar-count {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem; color: var(--ink-3);
+}
+
+/* Legend in sidebar */
+.legend-list { display: flex; flex-direction: column; gap: 6px; margin-top: 0.5rem; }
+.legend-row { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--ink-2); }
+.legend-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+/* MAIN CANVAS */
+.roadmap-canvas {
+  flex: 1;
+  padding: 2.5rem 3rem;
+  overflow-x: auto;
+}
+
+/* TRACK PANEL */
+.track-panel { display: none; }
+.track-panel.active { display: block; }
+
+/* TRACK HEADER */
+.track-header { margin-bottom: 2.5rem; }
+.track-header-top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.track-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.68rem; font-weight: 500;
+  padding: 4px 10px; border-radius: 3px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.track-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.6rem; color: var(--ink);
+  letter-spacing: -0.02em;
+}
+.track-desc { font-size: 0.88rem; color: var(--ink-2); max-width: 640px; line-height: 1.6; }
+.track-ng-flag {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 0.75rem; color: var(--ink-3);
+  margin-top: 6px;
+}
+
+/* PHASE */
+.phase-block {
+  margin-bottom: 3rem;
+  scroll-margin-top: 130px;
+}
+.phase-head {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 1.25rem;
+}
+.phase-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.68rem; font-weight: 500;
+  padding: 4px 9px; border-radius: 3px;
+  background: var(--paper-2);
+  color: var(--ink-3); border: 1px solid var(--border-m);
+}
+.phase-title { font-size: 0.9rem; font-weight: 600; color: var(--ink-2); }
+.phase-rule { flex: 1; height: 1px; background: var(--border); }
+
+/* NODE TREE */
+.node-tree {
+  display: flex; flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+/* CONNECTOR LINE down from above */
+.node-tree::before {
+  content: '';
+  display: block;
+  width: 1px; height: 20px;
+  background: var(--border-m);
+  margin-bottom: 0;
+}
+.node-tree:first-child::before { display: none; }
+
+/* ROW (horizontal nodes at same level) */
+.node-row {
+  display: flex; gap: 10px; justify-content: center;
+  position: relative; width: 100%;
+}
+
+/* Horizontal connector between siblings */
+.node-row.multi::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%; transform: translateX(-50%);
+  height: 1px; background: var(--border-m);
+  width: calc(100% - 80px);
+  z-index: 0;
+}
+
+/* NODE */
+.node {
+  position: relative; z-index: 1;
+  border: 1px solid var(--border-m);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  background: var(--paper);
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.12s, box-shadow 0.15s;
+  min-width: 150px; max-width: 200px;
+  text-align: center;
+}
+.node:hover {
+  border-color: var(--border-m);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(15,14,12,0.1);
+}
+.node.done {
+  background: var(--paper-2);
+}
+.node.done .node-label { text-decoration: none; }
+
+.node-icon {
+  font-size: 1.2rem; margin-bottom: 4px; display: block;
+}
+.node-label {
+  font-size: 0.82rem; font-weight: 600;
+  color: var(--ink); line-height: 1.3;
+  display: block; margin-bottom: 3px;
+}
+.node-sub {
+  font-size: 0.72rem; color: var(--ink-3);
+  line-height: 1.35; display: block;
+}
+.node-check {
+  position: absolute; top: 8px; right: 8px;
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 1.5px solid var(--border-m);
+  cursor: pointer; background: var(--paper);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s; z-index: 2;
+}
+.node.done .node-check {
+  background: var(--c-cert); border-color: var(--c-cert);
+  color: white; font-size: 9px;
+}
+
+/* TYPE indicator on node */
+.node-type-bar {
+  height: 3px; border-radius: 3px 3px 0 0;
+  position: absolute; top: -1px; left: 6px; right: 6px;
+}
+
+/* Connector below node-row going down */
+.connector-down {
+  width: 1px; height: 24px;
+  background: var(--border-m); flex-shrink: 0;
+}
+.connector-branch {
+  display: flex; flex-direction: column; align-items: center;
+}
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(15,14,12,0.4);
+  z-index: 200; display: flex;
+  align-items: center; justify-content: center;
+  padding: 1rem; opacity: 0; pointer-events: none;
+  transition: opacity 0.2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-box {
+  background: var(--paper);
+  border: 1px solid var(--border-m);
+  border-radius: var(--radius-lg);
+  max-width: 540px; width: 100%;
+  max-height: 88vh; overflow-y: auto;
+  transform: translateY(12px); transition: transform 0.2s;
+}
+.modal-overlay.open .modal-box { transform: translateY(0); }
+.modal-head {
+  padding: 1.25rem 1.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: flex-start;
+  position: sticky; top: 0; background: var(--paper); z-index: 1;
+}
+.modal-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.2rem; color: var(--ink); line-height: 1.25;
+}
+.modal-track-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem; font-weight: 500;
+  padding: 3px 8px; border-radius: 3px;
+  margin-top: 5px; display: inline-block;
+}
+.modal-close {
+  background: none; border: none; cursor: pointer;
+  font-size: 1.3rem; color: var(--ink-3); line-height: 1;
+  padding: 0; flex-shrink: 0; margin-left: 1rem; margin-top: 2px;
+}
+.modal-close:hover { color: var(--ink); }
+.modal-body { padding: 1.25rem 1.5rem; }
+.modal-desc {
+  font-size: 0.9rem; color: var(--ink-2); line-height: 1.65;
+  margin-bottom: 1.25rem;
+}
+.modal-section-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-3); margin-bottom: 8px; margin-top: 1.1rem;
+}
+.modal-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.modal-list li {
+  font-size: 0.84rem; color: var(--ink); line-height: 1.5;
+  padding-left: 14px; position: relative;
+}
+.modal-list li::before { content: '—'; position: absolute; left: 0; color: var(--ink-3); }
+.ng-callout {
+  background: rgba(200,64,26,0.06);
+  border: 1px solid rgba(200,64,26,0.18);
+  border-radius: var(--radius);
+  padding: 10px 14px; margin-top: 1rem;
+}
+.ng-callout-head {
+  font-size: 0.72rem; font-weight: 600; color: var(--c-analysis);
+  margin-bottom: 5px;
+  display: flex; align-items: center; gap: 5px;
+}
+.ng-callout ul { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.ng-callout ul li { font-size: 0.8rem; color: var(--ink-2); padding-left: 12px; position: relative; }
+.ng-callout ul li::before { content: '→'; position: absolute; left: 0; color: var(--c-analysis); }
+.modal-mark-btn {
+  width: 100%; margin-top: 1.25rem;
+  padding: 10px; border-radius: var(--radius);
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.85rem; font-weight: 500;
+  border: 1px solid var(--border-m);
+  background: var(--paper-2); color: var(--ink);
+  cursor: pointer; transition: all 0.15s;
+}
+.modal-mark-btn:hover { background: var(--paper-3); }
+.modal-mark-btn.marked {
+  background: var(--c-cert); color: white; border-color: var(--c-cert);
+}
+
+/* ALL TRACKS view */
+.all-tracks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.track-overview-card {
+  background: var(--paper);
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.track-overview-card:hover { background: var(--paper-2); }
+.toc-icon { font-size: 1.5rem; margin-bottom: 8px; }
+.toc-name { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; }
+.toc-desc { font-size: 0.78rem; color: var(--ink-2); line-height: 1.5; margin-bottom: 10px; }
+.toc-count { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--ink-3); }
+
+/* BG texture */
+.bg-grid {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 48px 48px; opacity: 0.45;
+}
+.roadmap-body, .site-header, .track-bar { position: relative; z-index: 1; }
+
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .roadmap-canvas { padding: 1.5rem 1rem; }
+}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+
+<header class="site-header">
+  <a href="#" class="logo">Struct<span>Path</span></a>
+  <div class="header-right">
+    <div class="progress-pill" id="prog-pill">0 / 0 done</div>
+    <a href="assessment.html" class="take-assessment-btn">Take the assessment ↗</a>
+  </div>
+</header>
+
+<nav class="track-bar" id="track-bar"></nav>
+
+<div class="roadmap-body">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-title">On this page</div>
+    <div id="sidebar-toc"></div>
+
+    <div style="margin-top:2rem">
+      <div class="sidebar-title">Track legend</div>
+      <div class="legend-list" id="legend-list"></div>
+    </div>
+  </aside>
+
+  <div class="roadmap-canvas" id="roadmap-canvas">
+    <div class="track-panel active" id="panel-all"></div>
+    <!-- other panels injected by JS -->
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal-box" id="modal-box">
+    <div class="modal-head" id="modal-head"></div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ────────────────────────────────────────────────────────────────────────────
+// DATA
+// ────────────────────────────────────────────────────────────────────────────
+const TRACKS = [
+  {
+    id: 'analysis',
+    label: 'Structural Analysis & Design',
+    short: 'Analysis & Design',
+    icon: '📐',
+    color: '#c8401a',
+    desc: 'The technical core of structural engineering. Master analysis theory, RC and steel design, and loading standards used across Nigerian practice.',
+    ng: 'RC concrete dominates Nigerian construction. BS 8110 is still the reference code at most local firms; Eurocode adoption is growing in multinationals.',
+    phases: [
+      {
+        id: 'p-a1', label: 'Phase 1', title: 'Foundations of analysis', nodes: [
+          [{ id:'statics', icon:'⚖️', label:'Statics & Mechanics', sub:'Forces, moments, FBDs', skills:['Free body diagrams','Equilibrium: ΣF=0, ΣM=0','Axial, shear, moment diagrams','Influence lines'],ng:['COREN competency verification requires documented statics proficiency','Hand calculations remain expected even in software-heavy firms'],resources:['Hibbeler – Engineering Mechanics','MIT OpenCourseWare 2.001','YouTube: Dr. Structure'] }],
+          [{ id:'materials', icon:'🧱', label:'Engineering Materials', sub:'Concrete, steel, timber', skills:['Stress-strain relationships','Concrete: grades, mix design, workability','Steel grades available locally (Fe 410, Fe 500)','Durability and cover requirements'],ng:['NIS 444 governs cement in Nigeria; substandard cement is a major site risk','Coastal Lagos = Exposure Class XS1/XS3 — minimum 50mm cover is critical'],resources:['Neville – Properties of Concrete','BS 8500 Concrete Specification','Structville.com materials series'] }],
+          [{ id:'struct-theory', icon:'📊', label:'Structural Analysis Theory', sub:'Beams, frames, indeterminates', skills:['Method of sections & joints','Slope-deflection & moment distribution','Matrix stiffness method','Indeterminate structures'],ng:['Nigerian PIs still expect hand-calc verification — software output alone is insufficient','Moment distribution (Hardy Cross) widely taught and used locally'],resources:['Bhavikatti – Structural Analysis','Kassimali – Structural Analysis','MIT OCW 1.571'] }],
+        ]
+      },
+      {
+        id: 'p-a2', label: 'Phase 2', title: 'Design codes & member design', nodes: [
+          [{ id:'loading', icon:'⬇️', label:'Loading & Actions', sub:'Dead, live, wind, combinations', skills:['Dead loads: self-weight, finishes','Live load classification (BS 6399, EC1)','Wind load — Lagos wind speed zones','Load combos: 1.4G+1.6Q (BS), 1.35G+1.5Q (EC)'],ng:['Nigeria has no seismic design code — but Lagos coastal soils carry liquefaction risk','CP3 Chapter V still referenced alongside Eurocode in legacy firms'],resources:['Eurocode 1 EN 1991','BS 6399 Parts 1–3','Reynolds & Steedman RC Handbook'] }],
+          [{ id:'rc-design', icon:'🏗️', label:'RC Design', sub:'Beams, columns, slabs, foundations', skills:['BS 8110 Parts 1 & 2 (dominant in Nigeria)','Eurocode 2 EN 1992','Singly/doubly reinforced beams','Column design: axial + biaxial bending','Flat slab and waffle slab design','Pad, strip, and raft foundations'],ng:['Most Nigerian consulting firms use BS 8110 — know it cold before Eurocode','Julius Berger, CCECC, Multiplan adopt Eurocode — international project exposure'],resources:['Mosley, Bungey & Hulse – RC Design to EC2','Reynolds & Steedman – RC Designers Handbook','Structville ETABS/RC tutorials'] }],
+          [{ id:'steel-design', icon:'🔩', label:'Steel & Composite Design', sub:'Members, connections, composites', skills:['BS 5950 / Eurocode 3 EN 1993','Beam, column, braced frame design','Bolted and welded connections','Composite beam design','Portal frame analysis','Cold-formed sections'],ng:['Steel fabrication in Nigeria: Metwest Steel, Doyin Group','Import steel from UK, China, India — always verify mill certificates'],resources:['Nethercot – Steel Design to EC3','SCI Blue Book (available free online)','Steel Construction Institute publications'] }],
+        ]
+      },
+      {
+        id: 'p-a3', label: 'Phase 3', title: 'Advanced & specialist design', nodes: [
+          [
+            { id:'tall-bldg', icon:'🏢', label:'Tall Building Design', sub:'Lateral systems, cores, outriggers', skills:['Shear wall and core-wall systems','Outrigger and belt truss systems','P-delta and second-order effects','Dynamic wind response','Diagrid and tube structures'],ng:['Victoria Island, Ikoyi, Eko Atlantic driving demand for tall building skills','Very few local firms have deep expertise — a significant opportunity for specialists'],resources:['Taranath – Structural Analysis of Tall Buildings','CTBUH Council on Tall Buildings (free resources)','Eurocode 8 (seismic awareness)'] },
+            { id:'bridges', icon:'🌉', label:'Bridge Engineering', sub:'Beam, truss, cable-stayed', skills:['Bridge loading standards (BD 37/01, Eurocode)','Beam and truss bridge analysis','Deck design and drainage','Bearings, expansion joints','Bridge inspection basics'],ng:['Federal government road infrastructure programme drives bridge demand','Julius Berger, Reynolds Construction, CCECC are key players in Nigeria'],resources:['Pennels – Bridge Engineering','Eurocode 1991-2 Traffic Loads','FHWA Bridge Design Guides'] },
+          ],
+        ]
+      },
+    ]
+  },
+  {
+    id: 'geotech',
+    label: 'Geotechnical Engineering',
+    short: 'Geotechnical',
+    icon: '⛏️',
+    color: '#1a7a5e',
+    desc: 'Ground is the most variable input in any structural project. Lagos\'s lagoon reclamation, soft clays, and high water table make geotechnical competence critical.',
+    ng: 'Building collapses in Lagos frequently trace to foundation failures on uncharacterised ground. Understanding geotech is structural engineering in Nigeria.',
+    phases: [
+      {
+        id: 'p-g1', label: 'Phase 1', title: 'Soil fundamentals', nodes: [
+          [{ id:'soil-mech', icon:'🌍', label:'Soil Mechanics', sub:'Classification, shear strength, consolidation', skills:['USCS and BS 5930 soil classification','Atterberg limits and grading curves','Mohr-Coulomb shear strength','Consolidation theory and settlement calculation','Permeability and seepage'],ng:['Lagos Island is largely reclaimed fill — expect very soft clay, variable depth to rock','High groundwater table is almost universal in Lagos — design for uplift and flotation'],resources:['Das – Principles of Geotechnical Engineering','BS 1377 Soil Testing Methods','Lagos State Geological Survey data'] }],
+          [{ id:'site-invest', icon:'🔬', label:'Site Investigation', sub:'BH, SPT, CPT, lab testing', skills:['Borehole logging and description','SPT interpretation and N-value use','CPT cone penetration testing','Lab testing: triaxial, oedometer, CBR','Writing geotechnical interpretive reports'],ng:['SI budgets are routinely cut in Nigeria — learn how to argue for adequate investigation','Common SI firms: Fugro Nigeria, Geoserve Ltd, Kronengold Nigeria'],resources:['Simons & Menzies – Foundation Engineering','Eurocode 7 EN 1997','BS 5930 Site Investigation Code'] }],
+        ]
+      },
+      {
+        id: 'p-g2', label: 'Phase 2', title: 'Foundation design', nodes: [
+          [{ id:'foundation-eng', icon:'📍', label:'Foundation Engineering', sub:'Piles, rafts, retaining walls', skills:['Bearing capacity: Terzaghi, Hansen, Eurocode 7','Pile design: end-bearing and friction piles','Pile load testing (static and dynamic)','Raft foundation analysis and design','Retaining wall: gravity, cantilever, piled'],ng:['Bored piles extremely common on Lagos Island — know Benoto and CFA pile methods','Lagos has seen multiple building collapses from inadequate foundations on soft ground'],resources:['Tomlinson – Foundation Design and Construction','Eurocode 7 EN 1997 (comprehensive guide)','ICE Specification for Piling 2007'] }],
+          [{ id:'earthworks', icon:'🚜', label:'Earthworks & Ground Improvement', sub:'Compaction, dewatering, ground treatment', skills:['Earthworks specification and supervision','Compaction standards and testing','Dewatering techniques for high water table','Ground improvement: vibro-compaction, surcharge','Slope stability basics'],ng:['Dewatering is critical on most Lagos Island sites — design it early, not as an afterthought','Lekki Free Zone and Eko Atlantic earthworks are massive ongoing projects'],resources:['Tomlinson & Boorman – Pile Design and Construction Practice','Eurocode 7 Part 2','CIRIA Ground Improvement guides'] }],
+        ]
+      },
+    ]
+  },
+  {
+    id: 'construction',
+    label: 'Construction Management',
+    short: 'Construction',
+    icon: '🦺',
+    color: '#2b6cb0',
+    desc: 'Where design meets reality. Site supervision, contract administration, quality control, and the ability to read drawings in the field.',
+    ng: 'With few organised firms in Nigeria, many engineers land on site from day one. Site competence is often what separates engineers who progress from those who don\'t.',
+    phases: [
+      {
+        id: 'p-c1', label: 'Phase 1', title: 'Site fundamentals', nodes: [
+          [{ id:'reading-drawings', icon:'📋', label:'Reading Construction Drawings', sub:'Plans, sections, details, specs', skills:['Reading architectural, structural, MEP drawings','Understanding drawing revisions and issues','Identifying discrepancies between disciplines','Preparing RFIs (Requests for Information)','Specifications reading and application'],ng:['Many Nigerian site accidents result from workers following outdated drawing revisions','AutoCAD and PDF literacy are the minimum entry requirement at any contractor'],resources:['ICE Site Engineers Manual','AutoCAD fundamentals (Autodesk free tutorials)','Structville drawing reading series'] }],
+          [{ id:'site-supervision', icon:'👷', label:'Site Supervision', sub:'QA/QC, inspections, NCRs', skills:['Concrete pour supervision: mix, slump, cube tests','Rebar inspection before every pour','Method statement review and approval','Non-conformance reports (NCRs)','Structural inspection checklists','Piling work supervision'],ng:['COREN requires documented site experience — start your logbook on Day 1 of NYSC','LASBCA (Lagos State Building Control Agency) inspections are increasingly rigorous'],resources:['Concrete Society Technical Reports (free downloads)','CIOB Site Management guides','ICE Professional Review guidance'] }],
+        ]
+      },
+      {
+        id: 'p-c2', label: 'Phase 2', title: 'Contract administration', nodes: [
+          [{ id:'contract-admin', icon:'📝', label:'Contract Administration', sub:'FIDIC, JCT, variations, certificates', skills:['FIDIC Red Book (Engineer role)','Payment certificate preparation','Variation orders and change management','Defects notification and management','Practical completion and handover'],ng:['FIDIC Red Book is the dominant contract form for infrastructure in Nigeria (World Bank, AfDB)','Government contracts use BPPR/BPP Standard Bidding Documents — worth knowing'],resources:['FIDIC Red Book 2017 (buy or access via institution)','Murdoch & Hughes – Construction Contracts','ICE contract guidance notes'] }],
+          [{ id:'buildability', icon:'🔧', label:'Buildability & Reinforcement Detailing', sub:'BBS, cover, laps, connections', skills:['Bar bending schedules (BBS) preparation','Lap and anchorage length calculations','Cover specifications for Nigerian exposure conditions','Steel connection detailing for fabrication','Tolerance and workmanship allowances'],ng:['Coastal Lagos = XS1–XS3 exposure: specify cover ≥ 50mm and low w/c ratio','Many site operatives cannot read complex details — design for clarity and simplicity'],resources:['NSCS National Structural Concrete Specification','The Concrete Centre detailing guides (free)','MPA Reinforced Concrete Detailing manual'] }],
+        ]
+      },
+    ]
+  },
+  {
+    id: 'pm',
+    label: 'Project Management & Contracts',
+    short: 'Project Mgmt',
+    icon: '📊',
+    color: '#7c3aed',
+    desc: 'Engineers who understand programme, cost, and risk make better design decisions — and earn client trust faster in an unstructured market.',
+    ng: 'In Nigeria, project delays are endemic and cost overruns the norm. Engineers who understand PM fundamentals stand out dramatically.',
+    phases: [
+      {
+        id: 'p-pm1', label: 'Phase 1', title: 'Programme & planning', nodes: [
+          [{ id:'planning-prog', icon:'🗓️', label:'Planning & Programming', sub:'Gantt, CPM, resource loading', skills:['Work Breakdown Structure (WBS)','Critical Path Method (CPM)','Float and delay analysis','Resource histograms and levelling','Earned Value Management basics'],ng:['Delays are endemic in Nigerian construction — programme literacy is a genuine superpower','NNPC, Dangote, Julius Berger all use Primavera P6 for project control'],resources:['PMBOK 7th Edition','Primavera P6 YouTube tutorials (official Oracle channel)','CIOB Project Management certificates'] }],
+          [{ id:'ms-project', icon:'💻', label:'MS Project & Primavera', sub:'Scheduling software in practice', skills:['Microsoft Project schedule creation','Primavera P6 fundamentals','Baseline and progress tracking','Delay analysis techniques','Exporting and presenting programmes'],ng:['MS Project used by smaller Nigerian firms; P6 by international contractors','A Primavera certificate significantly boosts your CV for contractor roles'],resources:['Oracle University P6 training','YouTube: Plan Academy (free P6 training)','LinkedIn Learning MS Project'] }],
+        ]
+      },
+      {
+        id: 'p-pm2', label: 'Phase 2', title: 'Cost & risk', nodes: [
+          [{ id:'cost-control', icon:'💰', label:'Cost & Value Engineering', sub:'BOQ, cost plans, value engineering', skills:['Bill of Quantities (BOQ) reading and preparation','Preliminary cost estimation techniques','Value engineering workshops','Whole-life costing concepts','Cash flow forecasting'],ng:['Naira inflation and FX fluctuation make cost planning extremely challenging in Nigeria','Always include material price escalation clauses — steel and cement prices swing wildly'],resources:['RICS New Rules of Measurement (NRM)','Ashworth – Cost Studies of Buildings','NIS construction pricing guides'] }],
+          [{ id:'risk-hse', icon:'⚠️', label:'Risk Management & HSE', sub:'CDM, method statements, risk assessments', skills:['Risk register creation and tracking','Method statement review and approval','CDM 2015 (Principal Designer role awareness)','Nigerian Safety Policy 2014','Emergency procedures and toolbox talks'],ng:['NUPRC and DPR oil & gas projects require NEBOSH-level HSE documentation','LASBCA is increasing enforcement of safety provisions on Lagos construction sites'],resources:['NEBOSH International General Certificate','ISO 45001 Occupational Health & Safety','FMENVT Nigerian Environmental Guidelines'] }],
+        ]
+      },
+    ]
+  },
+  {
+    id: 'software',
+    label: 'Software Tools',
+    short: 'Software',
+    icon: '💻',
+    color: '#854f0b',
+    desc: 'Software fluency is now a baseline expectation at any credible Nigerian firm. ETABS and AutoCAD are the minimum. BIM is the growing edge.',
+    ng: 'Self-taught software skills are a major differentiator in the Nigerian market, especially when formal training budgets are limited or non-existent.',
+    phases: [
+      {
+        id: 'p-s1', label: 'Phase 1', title: 'Baseline tools', nodes: [
+          [{ id:'autocad', icon:'✏️', label:'AutoCAD', sub:'2D drawing & layout', skills:['2D drafting: plans, sections, details','Layer management and line types','Block creation and attribute insertion','Plotting and print layouts','PDF coordination and markup'],ng:['AutoCAD is the most common drawing tool in Nigerian consulting offices','Free for students via Autodesk Education portal (autodesk.com/education)'],resources:['Autodesk Official Tutorials (free)','CADTutor.net (free)','YouTube: The CAD Geek'] }],
+          [{ id:'excel-calcs', icon:'📊', label:'Excel for Engineering', sub:'Calculation sheets & automation', skills:['Structured engineering spreadsheet templates','Named ranges and VLOOKUP for design calcs','VBA macros for repetitive design tasks','Data validation and error-checking','Generating formatted design reports'],ng:['Excel fluency is mandatory — every Nigerian firm uses calculation sheets','Well-structured Excel sheets are your primary deliverable as a junior engineer'],resources:['John Bird – Engineering Mathematics','ExcelJet.net (free formula guide)','Chandoo.org Excel tips'] }],
+        ]
+      },
+      {
+        id: 'p-s2', label: 'Phase 2', title: 'Structural analysis software', nodes: [
+          [{ id:'etabs', icon:'🏛️', label:'ETABS', sub:'Building structural analysis & design', skills:['Building modelling: frames, slabs, walls','Load assignment and combinations','Dynamic analysis: modal, response spectrum','BS 8110 and EC2/EC3 design modules','Post-processing and report generation','Seismic analysis basics'],ng:['ETABS is the dominant structural analysis software in Nigerian consulting firms','CSI runs seminars in Lagos and Abuja — attend for certificate and networking'],resources:['CSI Knowledge Base (free at wiki.csiamerica.com)','Structville ETABS tutorial series (Nigeria-specific, free)','CSI YouTube channel'] }],
+          [{ id:'sap2000', icon:'🌉', label:'SAP2000', sub:'General structural analysis', skills:['Frame, shell, and solid element modelling','Non-linear and time history analysis','Bridge and special structure modelling','Steel connection design module','Load path visualisation'],ng:['Less common than ETABS but valued for bridges, industrial frames, specialist work','Researchers and academics in Nigeria favour SAP2000 for advanced analysis'],resources:['CSI SAP2000 tutorials','YouTube: Engineering Knowledge Store','ICE bridge design guidance'] }],
+        ]
+      },
+      {
+        id: 'p-s3', label: 'Phase 3', title: 'BIM & automation', nodes: [
+          [{ id:'revit', icon:'🏗️', label:'Revit (BIM)', sub:'Structural BIM modelling', skills:['Structural model creation in Revit','Family creation: beams, columns, foundations','Coordination with architectural and MEP models','Clash detection via Navisworks','BIM execution plans','IFC export for interoperability'],ng:['Federal Government has signalled BIM will be mandatory on federal projects — early adopters win','Lekki Free Zone, Dangote Refinery, and Eko Atlantic used BIM extensively'],resources:['Autodesk Revit Fundamentals (free via Autodesk Education)','NBS BIM Learning (free)','Structville BIM series'] }],
+          [{ id:'python-auto', icon:'🐍', label:'Python & Automation', sub:'Scripting, data analysis, API tools', skills:['Python basics: pandas, numpy for engineering data','Automating design checks and report generation','ETABS/SAP API for parametric design','Matplotlib for result visualisation','Version control: Git basics'],ng:['With few structured firms, engineers who automate their workflow create enormous personal leverage','Python + ETABS API allows parametric structural design — a rare skill in Nigeria today'],resources:['Real Python (free learning path)','Structuralpy GitHub repositories','YouTube: Engineering Python series'] }],
+        ]
+      },
+    ]
+  },
+  {
+    id: 'cert',
+    label: 'Certifications & Career',
+    short: 'Certifications',
+    icon: '🏅',
+    color: '#1e5f3a',
+    desc: 'The official milestones of a Nigerian engineering career. COREN registration is a legal requirement — not optional.',
+    ng: 'Nigeria\'s engineering profession is formally regulated by COREN. Operating without registration is illegal. Most engineers must navigate this path largely independently.',
+    phases: [
+      {
+        id: 'p-cert1', label: 'Milestone 1', title: 'Graduate & professional registration', nodes: [
+          [{ id:'nse-join', icon:'🤝', label:'Join NSE', sub:'Student → Graduate → MNSE member', skills:['Apply for student/graduate NSE membership','Attend Branch technical events and CPDs','Join the Structural Engineering Division','Collect NSE CPD certificates (25 hrs/year minimum)'],ng:['NSE Lagos Branch holds regular CPD talks — free to members, invaluable for networking','Annual NSE fee ~₦15,000 for MNSE — worth every naira for the network and CPD points'],resources:['NSE website: nse.org.ng','NSE Lagos and Abuja Branch contacts','Annual Nigerian Engineering Conference (NEC)'] }],
+          [{ id:'coren-grad', icon:'📋', label:'COREN Graduate Engineer', sub:'Register within 12 months of graduation', skills:['Complete COREN Form A (Graduate Engineer registration)','Secure a COREN-registered supervisor to sign your logbook','Begin structured experience logbook from Day 1','Attend COREN-approved training courses'],ng:['Operating as an engineer without COREN registration is illegal under Decree 55 of 1970','COREN offices: Lagos (GRA Ikeja), Abuja, Port Harcourt, Kano'],resources:['COREN website: coren.gov.ng','COREN Guidelines for Corporate Bodies','COREN Experience Logbook template'] }],
+        ]
+      },
+      {
+        id: 'p-cert2', label: 'Milestone 2', title: 'Registered engineer status', nodes: [
+          [{ id:'coren-reg', icon:'🏆', label:'COREN Registered Engineer (R.Eng)', sub:'Min. 4–7 years typically', skills:['Complete COREN Experience Report (supervised)','Pass COREN Professional Interview','Obtain 2 COREN-registered sponsors','Maintain minimum 25 CPD hours per year','Demonstrate ethics and professional competence'],ng:['R.Eng status allows you to sign and seal drawings — without it you cannot lead design legally','Timeline varies by experience quality: 4–7 years post-graduation in active practice'],resources:['COREN Annual Mandatory CPD Seminars','Nigerian Engineer Journal (official publication)','COREN Professional Interview preparation guide'] }],
+        ]
+      },
+      {
+        id: 'p-cert3', label: 'Milestone 3', title: 'Advanced credentials (optional but differentiating)', nodes: [
+          [
+            { id:'msc', icon:'🎓', label:'MSc / Postgraduate Study', sub:'Structural, Geotech, BIM, or Project Mgmt', skills:['University of Lagos, UI, ABU Zaria — local options','UK, Canada, UAE, Australia — international options','Chevening, Commonwealth, PTDF scholarships','Research output for academic track'],ng:['A foreign MSc significantly boosts earnings in Nigerian multinationals','Chevening and PTDF scholarships are competitive but accessible for strong candidates'],resources:['Chevening Scholarship (chevening.org)','PTDF Overseas Postgraduate Scholarship','Times Higher Education rankings for structural engineering'] },
+            { id:'intl-cert', icon:'🌍', label:'International Certification', sub:'MICE, CEng, PMP, NEBOSH', skills:['ICE Membership (MICE) — pathway for UK/Commonwealth','Chartered Engineer (CEng) via ICE or IStructE','PMP — Project Management Professional','NEBOSH IGC — Health and Safety credential'],ng:['MICE/CEng status is valued by international firms operating in Nigeria','IStructE Chartered Membership increasingly requested by Lagos multinationals'],resources:['ICE: ice.org.uk (Nigerian members network)','IStructE: istructe.org','PMI: pmi.org (PMP certification)'] },
+          ],
+        ]
+      },
+    ]
+  },
+];
+
+// ────────────────────────────────────────────────────────────────────────────
+// STATE
+// ────────────────────────────────────────────────────────────────────────────
+let currentTrack = 'all';
+let done = {};  // nodeId → true
+
+function countAll() {
+  let total = 0;
+  TRACKS.forEach(t => t.phases.forEach(p => p.nodes.forEach(row => row.forEach(() => total++)))); 
+  return total;
+}
+function countDone() { return Object.keys(done).length; }
+
+// ────────────────────────────────────────────────────────────────────────────
+// BUILD TRACK BAR
+// ────────────────────────────────────────────────────────────────────────────
+function buildTrackBar() {
+  const bar = document.getElementById('track-bar');
+  let html = `<button class="track-btn active" data-track="all" onclick="switchTrack('all',this)">
+    <span class="track-dot" style="background:var(--ink-3)"></span> All tracks
+  </button>`;
+  TRACKS.forEach(t => {
+    html += `<button class="track-btn" data-track="${t.id}" onclick="switchTrack('${t.id}',this)">
+      <span class="track-dot" style="background:${t.color}"></span> ${t.short}
+    </button>`;
+  });
+  bar.innerHTML = html;
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// BUILD ALL-TRACKS OVERVIEW
+// ────────────────────────────────────────────────────────────────────────────
+function buildAllPanel() {
+  const panel = document.getElementById('panel-all');
+  let html = `<div style="margin-bottom:2rem">
+    <div style="font-family:'DM Serif Display',serif;font-size:2rem;letter-spacing:-0.02em;margin-bottom:8px">
+      Structural Engineering Roadmap<br><em style="color:var(--c-analysis)">Nigeria</em>
+    </div>
+    <p style="font-size:0.9rem;color:var(--ink-2);max-width:600px;line-height:1.7;margin-bottom:1.5rem">
+      Six tracks. One profession. Most Nigerian engineers forge their own path — this roadmap gives you a structure to follow, wherever you are starting from. Click any track to explore its full roadmap.
+    </p>
+  </div>
+  <div class="all-tracks-grid">`;
+  TRACKS.forEach(t => {
+    const nodeCount = t.phases.reduce((a,p) => a + p.nodes.reduce((b,row) => b+row.length,0), 0);
+    html += `<div class="track-overview-card" onclick="switchTrackById('${t.id}')">
+      <div class="toc-icon">${t.icon}</div>
+      <div class="toc-name" style="color:${t.color}">${t.label}</div>
+      <div class="toc-desc">${t.desc.substring(0,100)}…</div>
+      <div class="toc-count">${nodeCount} topics</div>
+    </div>`;
+  });
+  html += `</div>`;
+  panel.innerHTML = html;
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// BUILD TRACK PANELS
+// ────────────────────────────────────────────────────────────────────────────
+function buildTrackPanels() {
+  const canvas = document.getElementById('roadmap-canvas');
+  TRACKS.forEach(t => {
+    const panel = document.createElement('div');
+    panel.className = 'track-panel';
+    panel.id = 'panel-' + t.id;
+
+    let html = `<div class="track-header">
+      <div class="track-header-top">
+        <span class="track-badge" style="background:${t.color}18;color:${t.color};border:1px solid ${t.color}30">${t.icon} ${t.short}</span>
+      </div>
+      <div class="track-title">${t.label}</div>
+      <div class="track-desc">${t.desc}</div>
+      <div class="track-ng-flag">🇳🇬 Nigerian context: ${t.ng}</div>
+    </div>`;
+
+    t.phases.forEach((phase, pi) => {
+      html += `<div class="phase-block" id="${phase.id}">
+        <div class="phase-head">
+          <span class="phase-label">${phase.label}</span>
+          <span class="phase-title">${phase.title}</span>
+          <span class="phase-rule"></span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0">`;
+
+      phase.nodes.forEach((row, ri) => {
+        // connector going into this row
+        if (ri > 0) {
+          html += `<div class="connector-down"></div>`;
+        }
+
+        const multi = row.length > 1;
+        html += `<div class="node-row ${multi?'multi':''}">`;
+        row.forEach(node => {
+          const isDone = done[node.id];
+          html += `<div class="node ${isDone?'done':''}" id="node-${node.id}" onclick="openModal('${node.id}','${t.id}')">
+            <div class="node-type-bar" style="background:${t.color}60"></div>
+            <span class="node-icon">${node.icon}</span>
+            <span class="node-label">${node.label}</span>
+            <span class="node-sub">${node.sub}</span>
+            <div class="node-check" onclick="toggleDone(event,'${node.id}')">${isDone?'✓':''}</div>
+          </div>`;
+        });
+        html += `</div>`;
+      });
+
+      html += `</div></div>`;
+    });
+
+    panel.innerHTML = html;
+    canvas.appendChild(panel);
+  });
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// SIDEBAR
+// ────────────────────────────────────────────────────────────────────────────
+function buildSidebar(trackId) {
+  const toc = document.getElementById('sidebar-toc');
+  const legend = document.getElementById('legend-list');
+
+  if (trackId === 'all') {
+    toc.innerHTML = `<div class="sidebar-section">
+      <div class="sidebar-section-head">Tracks</div>
+      ${TRACKS.map(t=>`<div class="sidebar-phase" onclick="switchTrackById('${t.id}')">${t.icon} ${t.short}<span class="sidebar-count">→</span></div>`).join('')}
+    </div>`;
+  } else {
+    const track = TRACKS.find(t => t.id === trackId);
+    if (!track) return;
+    toc.innerHTML = `<div class="sidebar-section">
+      <div class="sidebar-section-head">Phases</div>
+      ${track.phases.map(p=>`<div class="sidebar-phase" onclick="document.getElementById('${p.id}').scrollIntoView({behavior:'smooth'})">${p.label} — ${p.title}<span class="sidebar-count">${p.nodes.reduce((a,r)=>a+r.length,0)}</span></div>`).join('')}
+    </div>`;
+  }
+
+  legend.innerHTML = TRACKS.map(t=>`<div class="legend-row">
+    <div class="legend-swatch" style="background:${t.color}"></div>
+    <span>${t.short}</span>
+  </div>`).join('');
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// SWITCHING
+// ────────────────────────────────────────────────────────────────────────────
+function switchTrack(id, btn) {
+  document.querySelectorAll('.track-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.track-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  currentTrack = id;
+  buildSidebar(id);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function switchTrackById(id) {
+  const btn = document.querySelector(`.track-btn[data-track="${id}"]`);
+  switchTrack(id, btn);
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// DONE TOGGLE
+// ────────────────────────────────────────────────────────────────────────────
+function toggleDone(e, nodeId) {
+  e.stopPropagation();
+  done[nodeId] = !done[nodeId];
+  const nodeEl = document.getElementById('node-' + nodeId);
+  const check = nodeEl.querySelector('.node-check');
+  if (done[nodeId]) {
+    nodeEl.classList.add('done');
+    check.textContent = '✓';
+  } else {
+    nodeEl.classList.remove('done');
+    check.textContent = '';
+  }
+  updatePill();
+}
+
+function updatePill() {
+  const total = countAll();
+  const d = countDone();
+  document.getElementById('prog-pill').textContent = `${d} / ${total} done`;
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// MODAL
+// ────────────────────────────────────────────────────────────────────────────
+function findNode(nodeId) {
+  for (const t of TRACKS) {
+    for (const p of t.phases) {
+      for (const row of p.nodes) {
+        for (const n of row) {
+          if (n.id === nodeId) return { node: n, track: t };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function openModal(nodeId, trackId) {
+  const found = findNode(nodeId);
+  if (!found) return;
+  const { node: n, track: t } = found;
+
+  const head = document.getElementById('modal-head');
+  head.innerHTML = `<div>
+    <div class="modal-title">${n.icon} ${n.label}</div>
+    <span class="modal-track-tag" style="background:${t.color}18;color:${t.color}">${t.short}</span>
+  </div>
+  <button class="modal-close" onclick="closeModalDirect()">×</button>`;
+
+  const body = document.getElementById('modal-body');
+  const isDone = done[nodeId];
+  body.innerHTML = `
+    <div class="modal-desc">${n.sub}</div>
+
+    <div class="modal-section-title">Key skills to develop</div>
+    <ul class="modal-list">${n.skills.map(s=>`<li>${s}</li>`).join('')}</ul>
+
+    <div class="ng-callout">
+      <div class="ng-callout-head">🇳🇬 Nigerian context</div>
+      <ul>${n.ng.map(ng=>`<li>${ng}</li>`).join('')}</ul>
+    </div>
+
+    <div class="modal-section-title">Recommended resources</div>
+    <ul class="modal-list">${n.resources.map(r=>`<li>${r}</li>`).join('')}</ul>
+
+    <button class="modal-mark-btn ${isDone?'marked':''}" id="modal-mark-btn" onclick="toggleDoneFromModal('${nodeId}')">
+      ${isDone ? '✓ Marked as done — click to undo' : 'Mark as done'}
+    </button>
+  `;
+
+  document.getElementById('modal').classList.add('open');
+}
+
+function toggleDoneFromModal(nodeId) {
+  done[nodeId] = !done[nodeId];
+  const nodeEl = document.getElementById('node-' + nodeId);
+  if (nodeEl) {
+    const check = nodeEl.querySelector('.node-check');
+    nodeEl.classList.toggle('done', done[nodeId]);
+    if (check) check.textContent = done[nodeId] ? '✓' : '';
+  }
+  const btn = document.getElementById('modal-mark-btn');
+  if (done[nodeId]) {
+    btn.classList.add('marked');
+    btn.textContent = '✓ Marked as done — click to undo';
+  } else {
+    btn.classList.remove('marked');
+    btn.textContent = 'Mark as done';
+  }
+  updatePill();
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// INIT
+// ────────────────────────────────────────────────────────────────────────────
+buildTrackBar();
+buildAllPanel();
+buildTrackPanels();
+buildSidebar('all');
+updatePill();
+</script>
+</body>
+</html>
